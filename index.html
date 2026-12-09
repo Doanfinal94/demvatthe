@@ -6,8 +6,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="CountPro AI">
-    <meta name="theme-color" content="#09090b">
+    <meta name="theme-color" content="#0D0F14">
     <title>CountPro AI — Đếm Vật Thể Thông Minh</title>
+
+    <!-- Icon Màn hình chính iPhone & Favicon -->
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link id="favicon-link" rel="icon" type="image/png" href="icon.png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -25,29 +29,29 @@
                         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                     },
                     colors: {
-                        industrial: {
-                            950: '#09090b',
-                            900: '#121216',
-                            850: '#18181d',
-                            800: '#222228',
-                            700: '#2e2e36',
+                        ind: {
+                            950: '#0D0F14',
+                            900: '#13161E',
+                            850: '#1A1E29',
+                            800: '#222736',
+                            700: '#2F364A',
                         }
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
-        /* Tối ưu cho iOS Safari & Safe Area (Dynamic Island / Home Indicator) */
+        /* Tối ưu vùng an toàn (Safe Area) cho iPhone 15 Dynamic Island & Home Indicator */
         :root {
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
         }
 
         html, body {
-            background-color: #09090b;
-            color: #f4f4f5;
+            background-color: #0D0F14;
+            color: #F4F4F5;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overscroll-behavior: none;
             -webkit-tap-highlight-color: transparent;
@@ -59,14 +63,13 @@
         }
 
         .safe-top {
-            padding-top: max(0.75rem, var(--sat));
+            padding-top: max(0.65rem, var(--sat));
         }
 
         .safe-bottom {
             padding-bottom: max(0.75rem, var(--sab));
         }
 
-        /* Ẩn thanh cuộn cho danh sách chip */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -75,7 +78,6 @@
             scrollbar-width: none;
         }
 
-        /* Canvas tương tác mượt trên iPhone */
         #viewerCanvas {
             touch-action: none;
             display: block;
@@ -83,141 +85,141 @@
             height: 100%;
         }
 
-        /* Hiệu ứng quét laser khi AI đang xử lý */
         @keyframes scanLine {
-            0% { top: 0%; opacity: 0.2; }
+            0% { top: 0%; opacity: 0.25; }
             50% { opacity: 1; }
-            100% { top: 100%; opacity: 0.2; }
+            100% { top: 100%; opacity: 0.25; }
         }
         .animate-scan {
-            animation: scanLine 1.8s ease-in-out infinite;
+            animation: scanLine 1.7s ease-in-out infinite;
         }
     </style>
 </head>
-<body class="flex flex-col h-full w-full bg-industrial-950 text-zinc-100">
+<body class="flex flex-col h-full w-full bg-ind-950 text-zinc-100">
 
     <!-- ==================== HEADER ==================== -->
-    <header class="safe-top px-4 pb-2.5 bg-industrial-900/95 backdrop-blur-md border-b border-zinc-800/80 flex items-center justify-between shrink-0 z-30">
-        <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                <!-- Icon lưới đếm -->
-                <svg class="w-5 h-5 text-zinc-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <circle cx="7" cy="7" r="2.5" fill="currentColor"/>
-                    <circle cx="17" cy="7" r="2.5" fill="currentColor"/>
-                    <circle cx="7" cy="17" r="2.5" fill="currentColor"/>
-                    <circle cx="17" cy="17" r="2.5" fill="currentColor"/>
-                    <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
-                </svg>
-            </div>
-            <div>
-                <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">CountPro <span class="text-amber-400">AI</span></h1>
-                <p class="text-[11px] text-zinc-400 font-medium leading-tight">Đếm vật thể tự động</p>
+    <header class="safe-top px-3.5 pb-2.5 bg-ind-900/95 backdrop-blur-md border-b border-zinc-800/80 flex items-center justify-between gap-2 shrink-0 z-30">
+        <!-- Logo -->
+        <div class="flex items-center gap-2 shrink-0">
+            <img id="headerLogoImg" alt="CountPro AI" class="w-9 h-9 rounded-xl shadow-lg shadow-orange-500/20 border border-orange-400/30">
+            <div class="hidden sm:block">
+                <h1 class="text-sm font-extrabold tracking-tight text-white leading-tight">CountPro <span class="text-orange-400">AI</span></h1>
+                <p class="text-[10px] text-zinc-400 font-medium">Đếm vật thể thông minh</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
-            <!-- Nút Lịch sử -->
-            <button id="btnHistory" class="relative p-2.5 rounded-xl bg-industrial-800 hover:bg-zinc-700 active:scale-95 transition text-zinc-200 border border-zinc-700/60" title="Lịch sử đếm">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <span id="historyBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-bold flex items-center justify-center">0</span>
-            </button>
-            <!-- Nút Cài đặt API Key -->
-            <button id="btnSettings" class="p-2.5 rounded-xl bg-industrial-800 hover:bg-zinc-700 active:scale-95 transition text-zinc-200 border border-zinc-700/60" title="Cài đặt API">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
+        <!-- Thanh trạng thái / Thông báo lỗi (có nút mở Cài đặt nhanh) -->
+        <div id="statusBar" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-ind-850 border border-zinc-800 transition-all">
+            <span id="statusText" class="text-xs font-medium text-zinc-300 truncate">Sẵn sàng chụp hoặc chọn ảnh</span>
+            <button id="btnQuickSettings" class="hidden shrink-0 px-2.5 py-1 rounded-lg bg-orange-500 hover:bg-orange-400 text-zinc-950 text-[11px] font-extrabold active:scale-95 transition">
+                Mở Cài đặt
             </button>
         </div>
+
+        <!-- Nút Cài đặt (⚙️) -->
+        <button id="btnSettings" class="p-2.5 rounded-xl bg-ind-800 hover:bg-ind-700 active:scale-95 transition text-zinc-200 border border-zinc-700/70 shrink-0" title="Cài đặt API & Icon">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+        </button>
     </header>
 
-    <!-- ==================== THANH CHỌN LOẠI VẬT THỂ ==================== -->
-    <section class="bg-industrial-900 border-b border-zinc-800/80 px-3 py-2 shrink-0 z-20 space-y-2">
-        <!-- Preset Chips -->
-        <div id="presetContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            <button data-preset="Thanh sắt tròn" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-amber-500 text-zinc-950 border-amber-400 shadow-sm">
+    <!-- ==================== THANH CHỌN VẬT THỂ & CHIA LƯỚI 2×2 ==================== -->
+    <section class="bg-ind-900 border-b border-zinc-800/80 px-3 py-2 shrink-0 z-20 space-y-2">
+        <!-- Preset Chips cuộn ngang -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button data-preset="Thanh sắt tròn" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition border bg-amber-500 text-zinc-950 border-amber-400 shadow-sm">
                 Thanh sắt tròn
             </button>
-            <button data-preset="Thanh sắt vuông / hộp" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-industrial-800 text-zinc-300 border-zinc-700/70 hover:bg-zinc-700">
+            <button data-preset="Sắt vuông / hộp" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-ind-800 text-zinc-300 border-zinc-700/70">
                 Sắt vuông / hộp
             </button>
-            <button data-preset="Hạt ngô" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-industrial-800 text-zinc-300 border-zinc-700/70 hover:bg-zinc-700">
+            <button data-preset="Hạt ngô" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-ind-800 text-zinc-300 border-zinc-700/70">
                 Hạt ngô
             </button>
-            <button data-preset="Ống tròn" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-industrial-800 text-zinc-300 border-zinc-700/70 hover:bg-zinc-700">
+            <button data-preset="Ống tròn" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-ind-800 text-zinc-300 border-zinc-700/70">
                 Ống tròn
             </button>
-            <button data-preset="CUSTOM" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-industrial-800 text-zinc-300 border-zinc-700/70 hover:bg-zinc-700">
-                + Tùy chỉnh
+            <button data-preset="CUSTOM" class="preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-ind-800 text-zinc-300 border-zinc-700/70">
+                Tùy chỉnh...
             </button>
         </div>
 
-        <!-- Ô nhập tên vật thể tùy chỉnh (ẩn mặc định) -->
-        <div id="customInputWrap" class="hidden flex items-center gap-2">
-            <input id="customObjectInput" type="text" placeholder="Nhập tên vật thể (VD: viên gạch, thanh nhôm, bao xi măng)..."
-                class="w-full px-3 py-2 rounded-xl bg-industrial-950 border border-amber-500/60 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400">
+        <!-- Ô nhập tên vật thể tùy chỉnh -->
+        <div id="customInputWrap" class="hidden">
+            <input id="customObjectInput" type="text" placeholder="Nhập tên vật thể (VD: thanh nhôm, viên gạch, bao xi măng)..."
+                class="w-full px-3 py-2 rounded-xl bg-ind-950 border border-amber-500/60 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400">
         </div>
 
-        <!-- Thanh bật/tắt Chế độ mật độ cao (Chia lưới 2x2) -->
+        <!-- Công tắc Chế độ mật độ cao (Chia lưới 2×2) -->
         <div class="flex items-center justify-between pt-0.5">
-            <label for="toggleGridMode" class="flex items-center gap-2 cursor-pointer">
-                <span class="text-xs font-medium text-zinc-300">Chế độ mật độ cao (Chia lưới 2x2)</span>
+            <button id="labelGridMode" type="button" class="flex items-center gap-2 text-left">
+                <span class="text-xs font-medium text-zinc-300">Chế độ mật độ cao (Chia lưới 2×2)</span>
                 <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[10px] font-bold border border-amber-500/30">Chính xác hơn</span>
-            </label>
-            <button id="toggleGridMode" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700 transition-colors focus:outline-none">
+            </button>
+            <button id="toggleGridMode" role="switch" aria-checked="false" class="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-700 transition-colors focus:outline-none shrink-0">
                 <span id="toggleGridThumb" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
             </button>
         </div>
     </section>
 
-    <!-- ==================== KHU VỰC HIỂN THỊ CHÍNH (CANVAS / MÀN HÌNH CHỜ) ==================== -->
-    <main class="relative flex-1 w-full overflow-hidden bg-industrial-950 flex flex-col">
+    <!-- ==================== KHUNG CANVAS TƯƠNG TÁC CHÍNH ==================== -->
+    <main class="relative flex-1 w-full overflow-hidden bg-ind-950 flex flex-col">
 
-        <!-- Thanh tổng số lượng nổi phía trên Canvas (chỉ hiện khi có ảnh) -->
-        <div id="countBanner" class="hidden absolute top-3 left-3 right-3 z-20 pointer-events-none flex items-center justify-between gap-2">
-            <div class="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-industrial-900/90 backdrop-blur-md border border-zinc-700/80 shadow-xl">
-                <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Tổng:</span>
+        <!-- Nhãn nổi góc trên trái & Nút nổi góc trên phải -->
+        <div id="canvasTopHud" class="hidden absolute top-3 left-3 right-3 z-20 pointer-events-none flex items-center justify-between gap-2">
+            <!-- Tổng số lượng -->
+            <div class="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 shadow-xl">
+                <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">TỔNG:</span>
                 <span id="totalCountDisplay" class="text-2xl font-black text-emerald-400 tabular-nums leading-none">0</span>
-                <span id="objectNameDisplay" class="text-xs font-semibold text-zinc-200 truncate max-w-[130px] sm:max-w-[220px]">Thanh sắt tròn</span>
+                <span id="objectNameDisplay" class="text-xs font-semibold text-zinc-200 truncate max-w-[125px] sm:max-w-[220px]">Thanh sắt tròn</span>
             </div>
 
-            <!-- Nút tùy chỉnh hiển thị chấm -->
-            <button id="btnStyleToggle" class="pointer-events-auto p-2.5 rounded-2xl bg-industrial-900/90 backdrop-blur-md border border-zinc-700/80 text-zinc-200 hover:bg-zinc-800 active:scale-95 transition shadow-xl" title="Tùy chỉnh chấm đánh dấu">
-                <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
-                </svg>
-            </button>
+            <!-- Nút Chỉnh chấm & Lịch sử -->
+            <div class="pointer-events-auto flex items-center gap-1.5">
+                <button id="btnHistory" class="relative p-2.5 rounded-2xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 text-zinc-200 hover:bg-ind-800 active:scale-95 transition shadow-xl" title="Lịch sử đếm gần đây">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="historyBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
+                </button>
+                <button id="btnStyleToggle" class="p-2.5 rounded-2xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 text-amber-400 hover:bg-ind-800 active:scale-95 transition shadow-xl" title="Chỉnh chấm đánh dấu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+                    </svg>
+                </button>
+            </div>
         </div>
 
-        <!-- Popover Tùy chỉnh chấm (Kích thước, Màu sắc, Hiện số) -->
-        <div id="stylePopover" class="hidden absolute top-16 right-3 z-30 w-64 p-3.5 rounded-2xl bg-industrial-900/95 backdrop-blur-lg border border-zinc-700 shadow-2xl space-y-3">
+        <!-- Popover chỉnh chấm đánh dấu -->
+        <div id="stylePopover" class="hidden absolute top-16 right-3 z-30 w-64 p-3.5 rounded-2xl bg-ind-900/95 backdrop-blur-lg border border-zinc-700 shadow-2xl space-y-3">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-zinc-200">Hiển thị điểm đếm</span>
-                <button id="btnCloseStyle" class="text-zinc-400 hover:text-white p-1">✕</button>
+                <span class="text-xs font-bold text-white">Tùy chỉnh chấm đếm</span>
+                <button id="btnCloseStyle" class="text-zinc-400 hover:text-white px-1.5 py-0.5 rounded-lg bg-ind-800 text-xs">✕</button>
             </div>
             <!-- Kích thước -->
             <div>
                 <p class="text-[11px] text-zinc-400 mb-1.5 font-medium">Kích thước chấm</p>
                 <div class="grid grid-cols-3 gap-1.5">
-                    <button data-size="small" class="size-btn py-1.5 rounded-lg text-xs font-semibold bg-industrial-800 text-zinc-300 border border-zinc-700">Nhỏ</button>
-                    <button data-size="medium" class="size-btn py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 border border-amber-400">Vừa</button>
-                    <button data-size="large" class="size-btn py-1.5 rounded-lg text-xs font-semibold bg-industrial-800 text-zinc-300 border border-zinc-700">Lớn</button>
+                    <button data-size="small" class="size-btn py-1.5 rounded-lg text-xs font-semibold bg-ind-800 text-zinc-300 border border-zinc-700">Nhỏ</button>
+                    <button data-size="medium" class="size-btn py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 border border-amber-400">Vừa</button>
+                    <button data-size="large" class="size-btn py-1.5 rounded-lg text-xs font-semibold bg-ind-800 text-zinc-300 border border-zinc-700">Lớn</button>
                 </div>
             </div>
-            <!-- Màu sắc -->
+            <!-- 5 màu chấm -->
             <div>
                 <p class="text-[11px] text-zinc-400 mb-1.5 font-medium">Màu nổi bật</p>
-                <div class="flex items-center justify-between gap-2">
-                    <button data-color="#22c55e" class="color-btn w-9 h-9 rounded-xl bg-green-500 ring-2 ring-white ring-offset-2 ring-offset-industrial-900" title="Xanh neon"></button>
-                    <button data-color="#f97316" class="color-btn w-9 h-9 rounded-xl bg-orange-500 border border-zinc-700" title="Đỏ cam"></button>
-                    <button data-color="#eab308" class="color-btn w-9 h-9 rounded-xl bg-yellow-400 border border-zinc-700" title="Vàng"></button>
+                <div class="flex items-center justify-between gap-1.5">
+                    <button data-color="#22c55e" class="color-btn w-9 h-9 rounded-xl bg-green-500 ring-2 ring-white ring-offset-2 ring-offset-ind-900" title="Xanh lá"></button>
+                    <button data-color="#f97316" class="color-btn w-9 h-9 rounded-xl bg-orange-500 border border-zinc-700" title="Cam"></button>
+                    <button data-color="#ef4444" class="color-btn w-9 h-9 rounded-xl bg-red-500 border border-zinc-700" title="Đỏ"></button>
                     <button data-color="#3b82f6" class="color-btn w-9 h-9 rounded-xl bg-blue-500 border border-zinc-700" title="Xanh dương"></button>
+                    <button data-color="#eab308" class="color-btn w-9 h-9 rounded-xl bg-yellow-400 border border-zinc-700" title="Vàng"></button>
                 </div>
             </div>
             <!-- Bật/tắt số thứ tự -->
-            <div class="flex items-center justify-between pt-1 border-t border-zinc-800">
+            <div class="flex items-center justify-between pt-1.5 border-t border-zinc-800">
                 <span class="text-xs font-medium text-zinc-300">Hiện số thứ tự</span>
                 <button id="toggleShowNumbers" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-emerald-500 transition-colors">
                     <span id="toggleShowNumbersThumb" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
@@ -226,70 +228,74 @@
         </div>
 
         <!-- Màn hình chờ khi chưa có ảnh -->
-        <div id="emptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center overflow-y-auto">
-            <div class="w-20 h-20 rounded-3xl bg-industrial-850 border border-zinc-800 flex items-center justify-center mb-4 shadow-inner">
-                <svg class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div id="emptyState" class="flex-1 flex flex-col items-center justify-center p-5 text-center overflow-y-auto">
+            <div class="w-16 h-16 rounded-2xl bg-ind-850 border border-zinc-800 flex items-center justify-center mb-3.5 shadow-inner">
+                <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
             </div>
-            <h2 class="text-lg font-bold text-white mb-1.5">Chụp ảnh để đếm tự động</h2>
-            <p class="text-xs text-zinc-400 max-w-xs leading-relaxed mb-5">
-                Chụp thẳng góc vào đầu bó sắt thép hoặc trải đều hạt ngô trên nền tương phản để AI nhận diện chuẩn xác nhất.
+            <h2 class="text-base font-bold text-white mb-1">Chụp ảnh để đếm tự động</h2>
+            <p class="text-xs text-zinc-400 max-w-xs leading-relaxed mb-4">
+                Chụp thẳng góc vào đầu bó sắt thép hoặc trải đều hạt ngô trên nền tương phản để AI nhận diện chính xác nhất.
             </p>
 
-            <!-- Mẹo nhanh -->
-            <div class="w-full max-w-xs bg-industrial-900 border border-zinc-800/90 rounded-2xl p-3.5 text-left space-y-2 mb-5">
+            <!-- Hướng dẫn nhanh -->
+            <div class="w-full max-w-xs bg-ind-900 border border-zinc-800 rounded-2xl p-3.5 text-left space-y-2 mb-4">
                 <div class="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                    <span>Chọn loại vật thể ở thanh phía trên (hoặc nhập tùy chỉnh).</span>
+                    <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                    <span>Nhập Gemini API Key miễn phí trong mục <b>Cài đặt (⚙️)</b>.</span>
                 </div>
                 <div class="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                    <span>Nếu số lượng dày đặc (&gt;50 vật thể), bật <b>Chia lưới 2x2</b>.</span>
+                    <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                    <span>Chọn loại vật thể. Nếu số lượng dày (&gt;50), bật <b>Chia lưới 2×2</b>.</span>
                 </div>
                 <div class="flex items-start gap-2.5 text-xs text-zinc-300">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-                    <span>Chạm trực tiếp vào ảnh sau khi đếm để thêm/xóa điểm sót.</span>
+                    <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                    <span>Chạm trực tiếp lên ảnh sau khi đếm để thêm/xóa điểm sót.</span>
                 </div>
             </div>
 
-            <!-- Nút dùng ảnh mẫu để thử nghiệm ngay -->
-            <button id="btnLoadSample" class="px-4 py-2.5 rounded-xl bg-industrial-800 hover:bg-zinc-700 active:scale-95 transition text-xs font-semibold text-amber-400 border border-amber-500/30 flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                Dùng ảnh bó sắt mẫu để thử ngay
-            </button>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="btnLoadSample" class="px-4 py-2.5 rounded-xl bg-ind-800 hover:bg-ind-700 active:scale-95 transition text-xs font-semibold text-amber-400 border border-amber-500/30 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Dùng ảnh bó sắt mẫu để thử
+                </button>
+                <button id="btnOpenHistoryEmpty" class="px-3.5 py-2.5 rounded-xl bg-ind-850 hover:bg-ind-800 active:scale-95 transition text-xs font-semibold text-zinc-300 border border-zinc-700/70">
+                    Lịch sử đếm
+                </button>
+            </div>
         </div>
 
         <!-- Vùng Canvas tương tác -->
         <div id="canvasWrapper" class="hidden relative flex-1 w-full h-full overflow-hidden bg-black">
             <canvas id="viewerCanvas"></canvas>
 
-            <!-- Nút Zoom nổi góc phải dưới của Canvas -->
+            <!-- Nút nổi góc dưới trái: Đếm bằng AI -->
+            <div class="absolute bottom-3 left-3 z-20">
+                <button id="btnRescan" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 transition text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-orange-500/25">
+                    <svg id="rescanIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span id="rescanLabel">Đếm bằng AI</span>
+                </button>
+            </div>
+
+            <!-- Cụm nút góc dưới phải: Zoom +, Zoom -, Khớp màn hình -->
             <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
-                <button id="btnZoomIn" class="w-10 h-10 rounded-xl bg-industrial-900/90 backdrop-blur-md border border-zinc-700/80 text-white font-bold text-lg flex items-center justify-center active:scale-95 shadow-lg">+</button>
-                <button id="btnZoomOut" class="w-10 h-10 rounded-xl bg-industrial-900/90 backdrop-blur-md border border-zinc-700/80 text-white font-bold text-lg flex items-center justify-center active:scale-95 shadow-lg">−</button>
-                <button id="btnZoomFit" class="w-10 h-10 rounded-xl bg-industrial-900/90 backdrop-blur-md border border-zinc-700/80 text-amber-400 flex items-center justify-center active:scale-95 shadow-lg" title="Vừa màn hình">
+                <button id="btnZoomIn" class="w-10 h-10 rounded-xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 text-white font-bold text-lg flex items-center justify-center active:scale-95 shadow-lg">+</button>
+                <button id="btnZoomOut" class="w-10 h-10 rounded-xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 text-white font-bold text-lg flex items-center justify-center active:scale-95 shadow-lg">−</button>
+                <button id="btnZoomFit" class="w-10 h-10 rounded-xl bg-ind-900/90 backdrop-blur-md border border-zinc-700/80 text-amber-400 flex items-center justify-center active:scale-95 shadow-lg" title="Khớp màn hình">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                     </svg>
                 </button>
             </div>
 
-            <!-- Nút Quét lại AI nổi góc trái dưới -->
-            <div class="absolute bottom-3 left-3 z-20">
-                <button id="btnRescan" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-zinc-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/25">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    Đếm bằng AI
-                </button>
-            </div>
-
-            <!-- Overlay Loading khi đang gọi Gemini API -->
+            <!-- Overlay Loading khi đang phân tích -->
             <div id="loadingOverlay" class="hidden absolute inset-0 z-30 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center p-6">
                 <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_20px_#f59e0b] animate-scan"></div>
                 <div class="w-12 h-12 rounded-2xl border-4 border-zinc-700 border-t-amber-400 animate-spin mb-4"></div>
@@ -299,27 +305,27 @@
         </div>
     </main>
 
-    <!-- ==================== THANH CÔNG CỤ HẬU KIỂM (HIỆN KHI CÓ ẢNH) ==================== -->
-    <section id="editToolbar" class="hidden bg-industrial-900 border-t border-zinc-800 px-3 py-2 shrink-0 z-20">
+    <!-- ==================== THANH CÔNG CỤ ĐIỀU KHIỂN DƯỚI CANVAS ==================== -->
+    <section id="editToolbar" class="hidden bg-ind-900 border-t border-zinc-800 px-3 py-2 shrink-0 z-20">
         <div class="flex items-center justify-between gap-1.5">
-            <!-- 2 chế độ chạm chính -->
-            <div class="flex items-center bg-industrial-950 p-1 rounded-xl border border-zinc-800 flex-1">
-                <button id="modeAuto" class="flex-1 py-2 px-2 rounded-lg text-xs font-bold transition bg-emerald-500 text-zinc-950 flex items-center justify-center gap-1">
-                    <span>± Tự động</span>
+            <!-- Chuyển chế độ chạm -->
+            <div class="flex items-center bg-ind-950 p-1 rounded-xl border border-zinc-800 flex-1">
+                <button id="modeAuto" class="flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950 flex items-center justify-center gap-1">
+                    ± Tự động
                 </button>
                 <button id="modePan" class="flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center justify-center gap-1">
-                    <span>✋ Chỉ xem</span>
+                    ✋ Chỉ xem
                 </button>
             </div>
 
-            <!-- Nút Hoàn tác (Undo) -->
-            <button id="btnUndo" disabled class="p-2.5 rounded-xl bg-industrial-800 text-zinc-300 border border-zinc-700/70 disabled:opacity-40 active:scale-95 transition" title="Hoàn tác">
+            <!-- Hoàn tác -->
+            <button id="btnUndo" disabled class="p-2.5 rounded-xl bg-ind-800 text-zinc-200 border border-zinc-700/70 disabled:opacity-40 active:scale-95 transition" title="Hoàn tác">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
                 </svg>
             </button>
 
-            <!-- Nút Xuất ảnh kết quả -->
+            <!-- Xuất ảnh -->
             <button id="btnExport" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 transition text-white font-bold text-xs flex items-center gap-1.5 shadow-md">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
@@ -329,21 +335,20 @@
         </div>
     </section>
 
-    <!-- ==================== FOOTER CHỤP / CHỌN ẢNH ==================== -->
-    <footer class="safe-bottom bg-industrial-900 border-t border-zinc-800/90 px-3 pt-2.5 shrink-0 z-30">
-        <!-- Input ẩn cho Camera và Thư viện -->
+    <!-- ==================== HÀNG NÚT CHỤP / CHỌN ẢNH DƯỚI CÙNG ==================== -->
+    <footer class="safe-bottom bg-ind-900 border-t border-zinc-800/90 px-3 pt-2.5 shrink-0 z-30">
         <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
         <input id="galleryInput" type="file" accept="image/*" class="hidden">
 
         <div class="grid grid-cols-2 gap-2.5">
-            <button id="btnCamera" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.98] transition text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+            <button id="btnCamera" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 active:scale-[0.98] transition text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/20">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
                 Chụp ảnh
             </button>
-            <button id="btnGallery" class="py-3.5 px-4 rounded-2xl bg-industrial-800 hover:bg-zinc-700 active:scale-[0.98] transition text-white font-bold text-sm border border-zinc-700 flex items-center justify-center gap-2">
+            <button id="btnGallery" class="py-3.5 px-4 rounded-2xl bg-ind-800 hover:bg-ind-700 active:scale-[0.98] transition text-white font-bold text-sm border border-zinc-700 flex items-center justify-center gap-2">
                 <svg class="w-5 h-5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                 </svg>
@@ -352,82 +357,257 @@
         </div>
     </footer>
 
-    <!-- ==================== MODAL CÀI ĐẶT API KEY ==================== -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-industrial-900 border border-zinc-700 rounded-3xl p-5 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">Cài đặt Gemini API</h3>
-                <button id="btnCloseSettings" class="p-1.5 rounded-xl bg-industrial-800 text-zinc-400 hover:text-white">✕</button>
+    <!-- ==================== MODAL CÀI ĐẶT API & ICON IPHONE ==================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-md max-h-[90vh] bg-ind-900 border-t sm:border border-zinc-700 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
+                <h3 class="text-base font-extrabold text-white">Cài đặt CountPro AI</h3>
+                <button id="btnCloseSettings" class="p-1.5 rounded-xl bg-ind-800 text-zinc-400 hover:text-white">✕</button>
             </div>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-                Khi chạy trên <b>Canvas</b>, ứng dụng tự động dùng khóa hệ thống (để trống ô bên dưới). Nếu bạn tải file này về tự chạy trên <b>GitHub Pages / Netlify</b>, hãy dán Gemini API Key cá nhân (miễn phí tại Google AI Studio) vào đây.
-            </p>
-            <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-zinc-300">Gemini API Key cá nhân (Tùy chọn)</label>
-                <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-industrial-950 border border-zinc-700 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-amber-400">
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Phần 1: Gemini API Key -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold text-zinc-200 uppercase tracking-wider">Google Gemini API Key</label>
+                        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-400 hover:underline">
+                            Lấy Key miễn phí ↗
+                        </a>
+                    </div>
+
+                    <div class="relative flex items-center gap-1.5">
+                        <div class="relative flex-1">
+                            <input id="apiKeyInput" type="password" placeholder="Dán mã AIzaSy... vào đây"
+                                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-ind-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400">
+                            <button id="btnToggleKeyVis" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1" title="Hiện/Ẩn mã">
+                                👁️
+                            </button>
+                        </div>
+                        <button id="btnPasteKey" type="button" class="px-3 py-2.5 rounded-xl bg-ind-800 hover:bg-ind-700 border border-zinc-700 text-xs font-bold text-zinc-200 shrink-0">
+                            Dán
+                        </button>
+                    </div>
+
+                    <!-- Chọn Model AI -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-zinc-300">Mô hình AI</label>
+                        <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-ind-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng - Nhanh & Ổn định)</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro (Chính xác cao cho ảnh dày đặc)</option>
+                            <option value="gemini-2.0-flash">gemini-2.0-flash (Dự phòng tốc độ cao)</option>
+                        </select>
+                    </div>
+
+                    <!-- Nút Kiểm tra kết nối API -->
+                    <button id="btnTestApi" type="button" class="w-full py-2.5 rounded-xl bg-ind-800 hover:bg-ind-700 border border-zinc-700 text-xs font-bold text-amber-400 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <span>⚡ Kiểm tra kết nối API</span>
+                    </button>
+
+                    <!-- Kết quả kiểm tra API -->
+                    <div id="apiTestResult" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold border"></div>
+                </div>
+
+                <!-- Phần 2: Icon Màn hình chính iPhone -->
+                <div class="pt-4 border-t border-zinc-800 space-y-3">
+                    <h4 class="text-xs font-bold text-zinc-200 uppercase tracking-wider">Icon Màn hình chính iPhone</h4>
+                    <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-ind-950 border border-zinc-800">
+                        <img id="iconPreviewImg" alt="Icon 180x180" class="w-16 h-16 rounded-2xl shadow-lg border border-zinc-700 shrink-0">
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <p class="text-[11px] text-zinc-400 leading-relaxed">
+                                Tải file <code class="text-amber-400">icon.png</code> (180×180) và đặt cùng thư mục với <code class="text-zinc-200">index.html</code> trên GitHub Pages / Netlify để iPhone hiển thị icon chuẩn nhất.
+                            </p>
+                            <button id="btnDownloadIcon" type="button" class="px-3 py-2 rounded-xl bg-ind-800 hover:bg-ind-700 border border-zinc-700 text-xs font-bold text-white active:scale-95 transition">
+                                ⬇ Tải file icon.png (180×180)
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-zinc-300">Mô hình nhận diện</label>
-                <select id="modelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-industrial-950 border border-zinc-700 text-sm text-white focus:outline-none focus:border-amber-400">
-                    <option value="gemini-3-flash-preview">Gemini 3 Flash Preview (Khuyên dùng trên Canvas)</option>
-                    <option value="gemini-2.5-flash">Gemini 2.5 Flash (Dùng với API Key cá nhân)</option>
-                </select>
-            </div>
-            <div class="flex items-center gap-2 pt-2">
-                <button id="btnClearApiKey" class="flex-1 py-2.5 rounded-xl bg-industrial-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold">Xóa Key</button>
-                <button id="btnSaveSettings" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold">Lưu cài đặt</button>
+
+            <!-- Chân Modal Cài đặt -->
+            <div class="p-4 border-t border-zinc-800 bg-ind-900 flex items-center gap-2 shrink-0 safe-bottom">
+                <button id="btnClearApiKey" type="button" class="px-4 py-3 rounded-xl bg-ind-800 hover:bg-ind-700 text-zinc-300 text-xs font-bold">
+                    Xóa Key
+                </button>
+                <button id="btnSaveSettings" type="button" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-zinc-950 text-xs font-extrabold">
+                    Lưu cài đặt
+                </button>
             </div>
         </div>
     </div>
 
     <!-- ==================== MODAL LỊCH SỬ ĐẾM ==================== -->
     <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="w-full max-w-md max-h-[82vh] bg-industrial-900 border-t sm:border border-zinc-700 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+        <div class="w-full max-w-md max-h-[82vh] bg-ind-900 border-t sm:border border-zinc-700 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
             <div class="p-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
                 <div>
                     <h3 class="text-base font-bold text-white">Lịch sử đếm gần đây</h3>
-                    <p class="text-[11px] text-zinc-400">Lưu cục bộ trên thiết bị của bạn</p>
+                    <p class="text-[11px] text-zinc-400">Lưu cục bộ trên trình duyệt iPhone</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button id="btnClearAllHistory" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-semibold hover:bg-red-500/25">Xóa hết</button>
-                    <button id="btnCloseHistory" class="p-1.5 rounded-xl bg-industrial-800 text-zinc-400 hover:text-white">✕</button>
+                    <button id="btnCloseHistory" class="p-1.5 rounded-xl bg-ind-800 text-zinc-400 hover:text-white">✕</button>
                 </div>
             </div>
-            <div id="historyList" class="p-4 overflow-y-auto space-y-2.5 flex-1">
-                <!-- Danh sách lịch sử được render bằng JS -->
-            </div>
+            <div id="historyList" class="p-4 overflow-y-auto space-y-2.5 flex-1 safe-bottom"></div>
         </div>
     </div>
-
-    <!-- ==================== TOAST THÔNG BÁO ==================== -->
-    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
         /**
          * =========================================================================
-         * COUNTPRO AI - ỨNG DỤNG ĐẾM VẬT THỂ TỰ ĐỘNG BẰNG GEMINI VISION API
+         * COUNTPRO AI — WEB APP ĐẾM VẬT THỂ TỰ ĐỘNG CHO IPHONE 15 (PWA)
          * =========================================================================
          */
 
-        // --- 1. TRẠNG THÁI ỨNG DỤNG (APP STATE) ---
+        // --- 1. TẠO ICON APP 180×180 BẰNG CANVAS & CẤU HÌNH PWA ĐỘNG ---
+        function generateAppIconDataURL(size = 180) {
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+
+            // 1. Nền đặc gradient cam công nghiệp (không trong suốt vì iOS sẽ tô đen vùng trong suốt)
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            bgGrad.addColorStop(0, '#F97316');
+            bgGrad.addColorStop(1, '#D97706');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Họa tiết lưới kỹ thuật mờ
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = Math.max(1, size * 0.01);
+            const step = size / 6;
+            for (let i = 1; i < 6; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * step, 0);
+                ctx.lineTo(i * step, size);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * step);
+                ctx.lineTo(size, i * step);
+                ctx.stroke();
+            }
+
+            // Khung tâm ngắm bo góc mềm mại bên trong
+            const pad = size * 0.14;
+            const corner = size * 0.16;
+            ctx.strokeStyle = 'rgba(13, 15, 20, 0.85)';
+            ctx.lineWidth = size * 0.045;
+            ctx.lineCap = 'round';
+
+            // 4 góc tâm ngắm
+            const drawCorner = (x, y, dx, dy) => {
+                ctx.beginPath();
+                ctx.moveTo(x + dx * corner, y);
+                ctx.lineTo(x, y);
+                ctx.lineTo(x, y + dy * corner);
+                ctx.stroke();
+            };
+            drawCorner(pad, pad, 1, 1);
+            drawCorner(size - pad, pad, -1, 1);
+            drawCorner(pad, size - pad, 1, -1);
+            drawCorner(size - pad, size - pad, -1, -1);
+
+            // Vẽ 4 chấm đếm công nghiệp sắc nét với số 1, 2, 3, 4
+            const dots = [
+                { x: 0.36, y: 0.36, num: '1', color: '#0D0F14', text: '#34D399' },
+                { x: 0.64, y: 0.36, num: '2', color: '#0D0F14', text: '#FBBF24' },
+                { x: 0.36, y: 0.64, num: '3', color: '#0D0F14', text: '#FBBF24' },
+                { x: 0.64, y: 0.64, num: '4', color: '#10B981', text: '#0D0F14' }
+            ];
+            const r = size * 0.115;
+
+            dots.forEach(d => {
+                const cx = size * d.x;
+                const cy = size * d.y;
+
+                // Bóng nhẹ
+                ctx.beginPath();
+                ctx.arc(cx, cy + size * 0.015, r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0,0,0,0.25)';
+                ctx.fill();
+
+                // Chấm tròn
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = d.color;
+                ctx.fill();
+
+                // Viền sáng mảnh
+                ctx.lineWidth = size * 0.014;
+                ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+                ctx.stroke();
+
+                // Chữ số nổi bật
+                ctx.fillStyle = d.text;
+                ctx.font = `900 ${Math.round(r * 1.15)}px Inter, -apple-system, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(d.num, cx, cy + size * 0.008);
+            });
+
+            return c.toDataURL('image/png');
+        }
+
+        async function initPWAIconsAndManifest() {
+            const generatedIconUrl = generateAppIconDataURL(180);
+
+            // Hiển thị logo ở header và preview trong Cài đặt
+            document.getElementById('headerLogoImg').src = generatedIconUrl;
+            document.getElementById('iconPreviewImg').src = generatedIconUrl;
+
+            // Kiểm tra xem host có file icon.png tĩnh không
+            let finalIconHref = 'icon.png';
+            try {
+                const res = await fetch('icon.png', { method: 'HEAD' });
+                if (!res.ok) throw new Error('No static icon.png');
+            } catch (_) {
+                finalIconHref = generatedIconUrl;
+                document.getElementById('apple-touch-icon-link').href = generatedIconUrl;
+                document.getElementById('favicon-link').href = generatedIconUrl;
+            }
+
+            // Tạo Web App Manifest động bằng Blob URL
+            try {
+                const manifest = {
+                    name: 'CountPro AI — Đếm Vật Thể Thông Minh',
+                    short_name: 'CountPro AI',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#0D0F14',
+                    theme_color: '#0D0F14',
+                    icons: [
+                        { src: finalIconHref, sizes: '180x180', type: 'image/png' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(blob);
+                document.head.appendChild(manifestLink);
+            } catch (_) {}
+        }
+
+        // --- 2. TRẠNG THÁI ỨNG DỤNG (STATE) ---
+        const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
         const state = {
-            image: null,               // HTMLImageElement hiện tại
+            image: null,
             imageWidth: 0,
             imageHeight: 0,
-            points: [],                // Mảng điểm: [{ x: 0..1000, y: 0..1000 }] (tọa độ chuẩn hóa)
-            undoStack: [],             // Lưu lịch sử thao tác để Hoàn tác
+            points: [],              // [{ x: 0..1000, y: 0..1000 }]
+            undoStack: [],
             selectedPreset: 'Thanh sắt tròn',
             isCustomObject: false,
-            gridMode: false,           // Chế độ mật độ cao (Chia lưới 2x2)
-            interactionMode: 'auto',   // 'auto' (+/-) hoặc 'pan' (chỉ xem)
+            gridMode: false,         // Chia lưới 2x2
+            interactionMode: 'auto', // 'auto' | 'pan'
             markerStyle: {
-                size: 'medium',        // 'small' | 'medium' | 'large'
+                size: 'medium',
                 color: '#22c55e',
                 showNumbers: true
             },
-            // Trạng thái Zoom & Pan trên Canvas
             transform: {
                 scale: 1,
                 offsetX: 0,
@@ -435,17 +615,21 @@
                 minScale: 0.2,
                 maxScale: 8
             },
-            // Cài đặt API
             apiKey: localStorage.getItem('countpro_api_key') || '',
-            model: localStorage.getItem('countpro_model') || 'gemini-3-flash-preview',
+            model: localStorage.getItem('countpro_model') || 'gemini-2.5-flash',
             isScanning: false
         };
 
-        // --- 2. THAM CHIẾU DOM ---
+        // --- 3. THAM CHIẾU DOM ---
         const dom = {
+            statusBar: document.getElementById('statusBar'),
+            statusText: document.getElementById('statusText'),
+            btnQuickSettings: document.getElementById('btnQuickSettings'),
+
             presetChips: document.querySelectorAll('.preset-chip'),
             customInputWrap: document.getElementById('customInputWrap'),
             customObjectInput: document.getElementById('customObjectInput'),
+            labelGridMode: document.getElementById('labelGridMode'),
             toggleGridMode: document.getElementById('toggleGridMode'),
             toggleGridThumb: document.getElementById('toggleGridThumb'),
 
@@ -453,8 +637,8 @@
             canvasWrapper: document.getElementById('canvasWrapper'),
             canvas: document.getElementById('viewerCanvas'),
             ctx: document.getElementById('viewerCanvas').getContext('2d'),
+            canvasTopHud: document.getElementById('canvasTopHud'),
 
-            countBanner: document.getElementById('countBanner'),
             totalCountDisplay: document.getElementById('totalCountDisplay'),
             objectNameDisplay: document.getElementById('objectNameDisplay'),
 
@@ -469,7 +653,11 @@
             cameraInput: document.getElementById('cameraInput'),
             galleryInput: document.getElementById('galleryInput'),
             btnLoadSample: document.getElementById('btnLoadSample'),
+            btnOpenHistoryEmpty: document.getElementById('btnOpenHistoryEmpty'),
+
             btnRescan: document.getElementById('btnRescan'),
+            rescanIcon: document.getElementById('rescanIcon'),
+            rescanLabel: document.getElementById('rescanLabel'),
 
             btnZoomIn: document.getElementById('btnZoomIn'),
             btnZoomOut: document.getElementById('btnZoomOut'),
@@ -491,7 +679,12 @@
             settingsModal: document.getElementById('settingsModal'),
             btnCloseSettings: document.getElementById('btnCloseSettings'),
             apiKeyInput: document.getElementById('apiKeyInput'),
+            btnToggleKeyVis: document.getElementById('btnToggleKeyVis'),
+            btnPasteKey: document.getElementById('btnPasteKey'),
             modelSelect: document.getElementById('modelSelect'),
+            btnTestApi: document.getElementById('btnTestApi'),
+            apiTestResult: document.getElementById('apiTestResult'),
+            btnDownloadIcon: document.getElementById('btnDownloadIcon'),
             btnSaveSettings: document.getElementById('btnSaveSettings'),
             btnClearApiKey: document.getElementById('btnClearApiKey'),
 
@@ -500,39 +693,27 @@
             historyModal: document.getElementById('historyModal'),
             btnCloseHistory: document.getElementById('btnCloseHistory'),
             btnClearAllHistory: document.getElementById('btnClearAllHistory'),
-            historyList: document.getElementById('historyList'),
-
-            toastContainer: document.getElementById('toastContainer')
+            historyList: document.getElementById('historyList')
         };
 
-        // --- 3. TIỆN ÍCH THÔNG BÁO (TOAST - KHÔNG DÙNG ALERT) ---
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            const colors = {
-                info: 'bg-zinc-800/95 border-zinc-600 text-zinc-100',
-                success: 'bg-emerald-950/95 border-emerald-500/70 text-emerald-200',
-                error: 'bg-red-950/95 border-red-500/70 text-red-200',
-                warning: 'bg-amber-950/95 border-amber-500/70 text-amber-200'
+        // --- 4. THANH TRẠNG THÁI & THÔNG BÁO ---
+        function setStatus(message, type = 'info', showSettingsBtn = false) {
+            dom.statusText.textContent = message;
+            dom.btnQuickSettings.classList.toggle('hidden', !showSettingsBtn);
+
+            const styles = {
+                info: 'bg-ind-850 border-zinc-800 text-zinc-300',
+                success: 'bg-emerald-950/80 border-emerald-500/60 text-emerald-200',
+                warning: 'bg-amber-950/80 border-amber-500/60 text-amber-200',
+                error: 'bg-red-950/85 border-red-500/70 text-red-200'
             };
-            toast.className = `px-4 py-2.5 rounded-2xl border backdrop-blur-md text-xs font-semibold shadow-xl transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            dom.toastContainer.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('opacity-0', '-translate-y-2');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            dom.statusBar.className = `flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border transition-all ${styles[type] || styles.info}`;
+            dom.statusText.className = 'text-xs font-semibold truncate';
         }
 
-        // --- 4. LẤY TÊN VẬT THỂ HIỆN TẠI ---
         function getCurrentObjectName() {
             if (state.isCustomObject) {
-                const val = dom.customObjectInput.value.trim();
-                return val || 'Vật thể';
+                return dom.customObjectInput.value.trim() || 'Vật thể';
             }
             return state.selectedPreset;
         }
@@ -544,27 +725,23 @@
         }
 
         function pushUndoState() {
-            // Lưu bản sao sâu của mảng điểm (giới hạn 30 bước)
             state.undoStack.push(state.points.map(p => ({ ...p })));
             if (state.undoStack.length > 30) state.undoStack.shift();
             dom.btnUndo.disabled = false;
         }
 
-        // --- 5. XỬ LÝ ẢNH ĐẦU VÀO & RESIZE TỐI ƯU ---
+        // --- 5. XỬ LÝ ẢNH ĐẦU VÀO & NÉN TỐI ƯU 1600PX ---
         function handleImageFile(file) {
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
-                loadImageFromSrc(e.target.result, true);
-            };
-            reader.onerror = () => showToast('Không thể đọc file ảnh này.', 'error');
+            reader.onload = (e) => loadImageFromSrc(e.target.result, true);
+            reader.onerror = () => setStatus('Không thể đọc file ảnh này.', 'error');
             reader.readAsDataURL(file);
         }
 
         function loadImageFromSrc(src, autoScan = true) {
             const img = new Image();
             img.onload = () => {
-                // Resize ảnh nếu quá lớn (tối đa 1600px) để tối ưu bộ nhớ Safari & tốc độ mạng 4G
                 const MAX_DIM = 1600;
                 let w = img.naturalWidth;
                 let h = img.naturalHeight;
@@ -574,22 +751,19 @@
                     w = Math.round(w * ratio);
                     h = Math.round(h * ratio);
 
-                    const tempCanvas = document.createElement('canvas');
-                    tempCanvas.width = w;
-                    tempCanvas.height = h;
-                    const tCtx = tempCanvas.getContext('2d');
-                    tCtx.drawImage(img, 0, 0, w, h);
+                    const temp = document.createElement('canvas');
+                    temp.width = w;
+                    temp.height = h;
+                    temp.getContext('2d').drawImage(img, 0, 0, w, h);
 
-                    const resizedImg = new Image();
-                    resizedImg.onload = () => {
-                        setActiveImage(resizedImg, autoScan);
-                    };
-                    resizedImg.src = tempCanvas.toDataURL('image/jpeg', 0.88);
+                    const resized = new Image();
+                    resized.onload = () => setActiveImage(resized, autoScan);
+                    resized.src = temp.toDataURL('image/jpeg', 0.88);
                 } else {
                     setActiveImage(img, autoScan);
                 }
             };
-            img.onerror = () => showToast('Ảnh bị lỗi hoặc không được hỗ trợ.', 'error');
+            img.onerror = () => setStatus('Ảnh bị lỗi hoặc không hỗ trợ.', 'error');
             img.src = src;
         }
 
@@ -600,10 +774,9 @@
             state.points = [];
             state.undoStack = [];
 
-            // Chuyển giao diện sang chế độ xem Canvas
             dom.emptyState.classList.add('hidden');
             dom.canvasWrapper.classList.remove('hidden');
-            dom.countBanner.classList.remove('hidden');
+            dom.canvasTopHud.classList.remove('hidden');
             dom.editToolbar.classList.remove('hidden');
 
             resizeCanvas();
@@ -616,25 +789,23 @@
             }
         }
 
-        // Tạo ảnh bó sắt tròn mẫu bằng Canvas để người dùng test ngay không cần chụp
+        // Tự vẽ ảnh bó sắt tròn thực tế bằng Canvas để test ngay
         function generateSampleSteelImage() {
             const c = document.createElement('canvas');
             c.width = 900;
             c.height = 700;
             const ctx = c.getContext('2d');
 
-            // Nền công trường tối
-            const bgGrad = ctx.createLinearGradient(0, 0, 0, 700);
-            bgGrad.addColorStop(0, '#27272a');
-            bgGrad.addColorStop(1, '#18181b');
-            ctx.fillStyle = bgGrad;
+            const bg = ctx.createLinearGradient(0, 0, 0, 700);
+            bg.addColorStop(0, '#27272a');
+            bg.addColorStop(1, '#121215');
+            ctx.fillStyle = bg;
             ctx.fillRect(0, 0, 900, 700);
 
-            // Vẽ bó thanh sắt tròn xếp chồng (dạng tổ ong)
-            const radius = 36;
+            const radius = 35;
             const rows = [5, 6, 7, 6, 5];
-            const startY = 180;
-            const dy = radius * 1.82;
+            const startY = 185;
+            const dy = radius * 1.84;
 
             rows.forEach((count, rowIdx) => {
                 const rowWidth = (count - 1) * (radius * 2.08);
@@ -643,51 +814,47 @@
                     const cx = startX + i * (radius * 2.08) + (Math.random() * 4 - 2);
                     const cy = startY + rowIdx * dy + (Math.random() * 4 - 2);
 
-                    // Bóng đổ
                     ctx.beginPath();
                     ctx.arc(cx + 3, cy + 4, radius, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                    ctx.fillStyle = 'rgba(0,0,0,0.65)';
                     ctx.fill();
 
-                    // Viền gỉ sắt
                     ctx.beginPath();
                     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-                    ctx.fillStyle = '#52433a';
+                    ctx.fillStyle = '#5c4738';
                     ctx.fill();
 
-                    // Mặt cắt thép sáng kim loại
-                    const metalGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, radius - 4);
-                    metalGrad.addColorStop(0, '#d4d4d8');
-                    metalGrad.addColorStop(0.6, '#71717a');
-                    metalGrad.addColorStop(1, '#3f3f46');
+                    const metal = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, radius - 4);
+                    metal.addColorStop(0, '#e4e4e7');
+                    metal.addColorStop(0.55, '#71717a');
+                    metal.addColorStop(1, '#3f3f46');
                     ctx.beginPath();
                     ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
-                    ctx.fillStyle = metalGrad;
+                    ctx.fillStyle = metal;
                     ctx.fill();
                 }
             });
 
-            // Chọn sẵn preset Thanh sắt tròn
             selectPreset('Thanh sắt tròn');
             loadImageFromSrc(c.toDataURL('image/jpeg', 0.9), true);
         }
 
-        // --- 6. GỌI GEMINI VISION API (CÓ HỖ TRỢ CHIA LƯỚI 2X2 & BACKOFF) ---
-        async function fetchWithBackoff(url, options, maxRetries = 3) {
+        // --- 6. GỌI GEMINI VISION API (AUTO-FALLBACK & XỬ LÝ LỖI PERMISSION DENIED) ---
+        async function fetchWithBackoff(url, options, maxRetries = 2) {
             let delay = 1000;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
-                    const response = await fetch(url, options);
-                    if (response.status === 429 || response.status >= 500) {
-                        if (attempt === maxRetries) return response;
-                        await new Promise(res => setTimeout(res, delay));
+                    const res = await fetch(url, options);
+                    if (res.status === 429 || res.status >= 500) {
+                        if (attempt === maxRetries) return res;
+                        await new Promise(r => setTimeout(r, delay));
                         delay *= 2;
                         continue;
                     }
-                    return response;
+                    return res;
                 } catch (err) {
                     if (attempt === maxRetries) throw err;
-                    await new Promise(res => setTimeout(res, delay));
+                    await new Promise(r => setTimeout(r, delay));
                     delay *= 2;
                 }
             }
@@ -695,109 +862,152 @@
 
         function imageRegionToBase64(img, sx, sy, sw, sh) {
             const c = document.createElement('canvas');
-            // Giới hạn mỗi mảnh tối đa 1024px để AI xử lý nhanh và nét
             const scale = Math.min(1, 1024 / Math.max(sw, sh));
             c.width = Math.round(sw * scale);
             c.height = Math.round(sh * scale);
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
-            return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+            c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.88).split(',')[1];
+        }
+
+        async function callGeminiWithFallback(payload, preferredModel) {
+            const userKey = state.apiKey.trim();
+            // Xây dựng danh sách model thử: ưu tiên model đang chọn, sau đó dự phòng
+            const modelsToTry = [];
+            if (userKey) {
+                modelsToTry.push(preferredModel);
+                FALLBACK_MODELS.forEach(m => {
+                    if (!modelsToTry.includes(m)) modelsToTry.push(m);
+                });
+            } else {
+                // Môi trường preview không có key cá nhân: thử proxy mặc định
+                modelsToTry.push('gemini-3-flash-preview', preferredModel);
+            }
+
+            let lastError = null;
+
+            for (let i = 0; i < modelsToTry.length; i++) {
+                const modelName = modelsToTry[i];
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(userKey)}`;
+
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    return await res.json();
+                }
+
+                let errMsg = `Lỗi HTTP ${res.status}`;
+                try {
+                    const errJson = await res.json();
+                    if (errJson?.error?.message) errMsg = errJson.error.message;
+                } catch (_) {}
+
+                lastError = { status: res.status, message: errMsg };
+
+                // Nếu lỗi 404 hoặc 403 trên 1 model cụ thể -> thử model dự phòng tiếp theo
+                if ((res.status === 404 || res.status === 403) && i < modelsToTry.length - 1) {
+                    continue;
+                }
+                break;
+            }
+
+            const err = new Error(lastError?.message || 'Không thể kết nối Gemini API');
+            err.status = lastError?.status || 0;
+            throw err;
         }
 
         async function detectInBase64Image(base64Data, objectName) {
-            const apiKey = state.apiKey.trim();
-            // Nếu không nhập API key cá nhân, mặc định dùng gemini-3-flash-preview để chạy mượt trên Canvas
-            const modelName = apiKey ? state.model : 'gemini-3-flash-preview';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-
-            const promptText = `Hãy phát hiện và đếm TẤT CẢ các "${objectName}" có trong hình ảnh này.
-Quy tắc quan trọng:
-- Nếu là bó thanh sắt tròn, sắt hộp vuông, hoặc ống tròn xếp chồng: hãy đánh dấu chính xác từng ĐẦU MẶT CẮT (cross-section end) của mỗi thanh riêng lẻ.
-- Nếu là hạt ngô hoặc vật thể nhỏ: đánh dấu từng hạt riêng lẻ, không gộp nhiều hạt vào một khung.
-- Trả về danh sách JSON các khung bao (box_2d) theo định dạng [ymin, xmin, ymax, xmax] trên thang tọa độ chuẩn hóa từ 0 đến 1000.`;
+            const promptText = `Hãy phát hiện và đếm CHÍNH XÁC TẤT CẢ các "${objectName}" trong ảnh này.
+Yêu cầu bắt buộc:
+- Nếu là bó thanh sắt tròn, sắt vuông/hộp, hoặc ống tròn: đánh dấu chính xác tâm của từng ĐẦU TIẾT DIỆN (mặt cắt đầu thanh) riêng lẻ, kể cả các thanh nằm ở khe tối hoặc rìa bó.
+- Nếu là hạt ngô hoặc vật thể nhỏ: đánh dấu tâm từng hạt riêng lẻ, không bỏ sót.
+- Trả về DUY NHẤT JSON hợp lệ theo định dạng: {"points": [[y, x], [y, x], ...]} với y và x là số nguyên chuẩn hóa từ 0 đến 1000 (y là tọa độ dọc từ trên xuống dưới, x là tọa độ ngang từ trái sang phải).`;
 
             const payload = {
                 contents: [{
                     role: 'user',
                     parts: [
                         { text: promptText },
-                        {
-                            inlineData: {
-                                mimeType: 'image/jpeg',
-                                data: base64Data
-                            }
-                        }
+                        { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
                     ]
                 }],
                 generationConfig: {
                     temperature: 0.1,
                     responseMimeType: 'application/json',
                     responseSchema: {
-                        type: 'ARRAY',
-                        items: {
-                            type: 'OBJECT',
-                            properties: {
-                                box_2d: {
+                        type: 'OBJECT',
+                        properties: {
+                            points: {
+                                type: 'ARRAY',
+                                items: {
                                     type: 'ARRAY',
                                     items: { type: 'INTEGER' },
-                                    description: '[ymin, xmin, ymax, xmax] scaled 0 to 1000'
+                                    description: '[y, x] scaled 0 to 1000'
                                 }
-                            },
-                            required: ['box_2d']
-                        }
+                            }
+                        },
+                        required: ['points']
                     }
                 }
             };
 
-            const response = await fetchWithBackoff(apiUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+            const result = await callGeminiWithFallback(payload, state.model);
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) return [];
 
-            if (!response.ok) {
-                let errMsg = `Lỗi API (${response.status})`;
-                try {
-                    const errJson = await response.json();
-                    if (errJson?.error?.message) errMsg = errJson.error.message;
-                } catch (_) {}
-                throw new Error(errMsg);
-            }
+            const parsed = JSON.parse(rawText);
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.points) ? parsed.points : []);
 
-            const result = await response.json();
-            const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) return [];
-
-            const parsed = JSON.parse(text);
-            if (!Array.isArray(parsed)) return [];
-
-            // Chuyển box_2d [ymin, xmin, ymax, xmax] thành tâm điểm (x, y) thang 0..1000
             const pts = [];
-            for (const item of parsed) {
-                if (Array.isArray(item.box_2d) && item.box_2d.length === 4) {
-                    const [ymin, xmin, ymax, xmax] = item.box_2d;
-                    const cx = Math.max(0, Math.min(1000, (xmin + xmax) / 2));
-                    const cy = Math.max(0, Math.min(1000, (ymin + ymax) / 2));
-                    pts.push({ x: cx, y: cy });
+            for (const item of arr) {
+                if (Array.isArray(item) && item.length >= 2) {
+                    const y = Math.max(0, Math.min(1000, Number(item[0])));
+                    const x = Math.max(0, Math.min(1000, Number(item[1])));
+                    if (!Number.isNaN(x) && !Number.isNaN(y)) pts.push({ x, y });
+                } else if (item && typeof item.x === 'number' && typeof item.y === 'number') {
+                    pts.push({
+                        x: Math.max(0, Math.min(1000, item.x)),
+                        y: Math.max(0, Math.min(1000, item.y))
+                    });
                 }
             }
             return pts;
         }
 
-        // Lọc trùng các điểm quá gần nhau (dùng cho vùng chồng lấn 10% của chế độ chia lưới 2x2)
-        function deduplicatePoints(points, minDistNormalized = 16) {
+        // Lọc trùng thông minh ở vùng chồng lấn 12% của chế độ chia lưới 2x2
+        function smartDeduplicatePoints(points) {
+            if (points.length <= 1) return points;
+
+            // Ước lượng khoảng cách láng giềng gần nhất trung vị để tự thích nghi theo kích thước vật thể
+            const nearestDists = points.map((p, i) => {
+                let minD = Infinity;
+                for (let j = 0; j < points.length; j++) {
+                    if (i === j) continue;
+                    const d = Math.hypot(p.x - points[j].x, p.y - points[j].y);
+                    if (d > 2 && d < minD) minD = d;
+                }
+                return minD;
+            }).filter(d => d < Infinity).sort((a, b) => a - b);
+
+            const medianDist = nearestDists.length > 0
+                ? nearestDists[Math.floor(nearestDists.length / 2)]
+                : 28;
+            // Ngưỡng lọc trùng = 38% khoảng cách trung bình giữa các tâm, kẹp trong [10, 26]
+            const threshold = Math.max(10, Math.min(26, medianDist * 0.38));
+
             const kept = [];
             for (const pt of points) {
-                let isDup = false;
+                let duplicate = false;
                 for (const k of kept) {
-                    const dx = pt.x - k.x;
-                    const dy = pt.y - k.y;
-                    if (Math.hypot(dx, dy) < minDistNormalized) {
-                        isDup = true;
+                    if (Math.hypot(pt.x - k.x, pt.y - k.y) < threshold) {
+                        duplicate = true;
                         break;
                     }
                 }
-                if (!isDup) kept.push(pt);
+                if (!duplicate) kept.push(pt);
             }
             return kept;
         }
@@ -805,63 +1015,62 @@ Quy tắc quan trọng:
         async function runAIDetection() {
             if (!state.image || state.isScanning) return;
             if (!navigator.onLine) {
-                showToast('Không có kết nối mạng. Vui lòng kiểm tra 4G/Wi-Fi.', 'error');
+                setStatus('Không có kết nối mạng (4G/Wi-Fi).', 'error');
                 return;
             }
 
             state.isScanning = true;
             dom.loadingOverlay.classList.remove('hidden');
+            dom.rescanIcon.classList.add('animate-spin');
+            dom.rescanLabel.textContent = 'Đang đếm...';
+
             const objectName = getCurrentObjectName();
+            setStatus(`Đang đếm "${objectName}"...`, 'info');
 
             try {
                 let detectedPoints = [];
 
                 if (!state.gridMode) {
-                    // Chế độ tiêu chuẩn: gửi toàn bộ ảnh
                     dom.loadingTitle.textContent = `Đang đếm "${objectName}"...`;
-                    dom.loadingSubtitle.textContent = 'Gemini Vision AI đang quét toàn bộ khung hình';
+                    dom.loadingSubtitle.textContent = `Model: ${state.apiKey ? state.model : 'Mặc định'}`;
                     const b64 = imageRegionToBase64(state.image, 0, 0, state.imageWidth, state.imageHeight);
                     detectedPoints = await detectInBase64Image(b64, objectName);
                 } else {
-                    // Chế độ mật độ cao: Chia lưới 2x2 có chồng lấn (overlap 10%)
-                    dom.loadingTitle.textContent = `Quét mật độ cao (Lưới 2x2)...`;
-                    dom.loadingSubtitle.textContent = 'Đang chia 4 mảnh và quét song song';
+                    // Chia lưới 2x2 có chồng lấn 12% mỗi chiều
+                    dom.loadingTitle.textContent = 'Quét mật độ cao (Chia lưới 2×2)...';
+                    dom.loadingSubtitle.textContent = 'Đang quét song song 4 vùng ảnh (chồng lấn 12%)';
 
                     const W = state.imageWidth;
                     const H = state.imageHeight;
-                    const overlap = 0.10; // 10% overlap
-                    const halfW = W * (0.5 + overlap / 2);
-                    const halfH = H * (0.5 + overlap / 2);
-                    const startX2 = W - halfW;
-                    const startY2 = H - halfH;
+                    const overlap = 0.12;
+                    const tileW = W * (0.5 + overlap / 2);
+                    const tileH = H * (0.5 + overlap / 2);
+                    const startX2 = W - tileW;
+                    const startY2 = H - tileH;
 
                     const tiles = [
-                        { sx: 0, sy: 0, sw: halfW, sh: halfH },
-                        { sx: startX2, sy: 0, sw: halfW, sh: halfH },
-                        { sx: 0, sy: startY2, sw: halfW, sh: halfH },
-                        { sx: startX2, sy: startY2, sw: halfW, sh: halfH }
+                        { sx: 0, sy: 0, sw: tileW, sh: tileH },
+                        { sx: startX2, sy: 0, sw: tileW, sh: tileH },
+                        { sx: 0, sy: startY2, sw: tileW, sh: tileH },
+                        { sx: startX2, sy: startY2, sw: tileW, sh: tileH }
                     ];
 
-                    let completed = 0;
-                    const tilePromises = tiles.map(async (t) => {
+                    let done = 0;
+                    const results = await Promise.all(tiles.map(async (t) => {
                         const b64 = imageRegionToBase64(state.image, t.sx, t.sy, t.sw, t.sh);
                         const localPts = await detectInBase64Image(b64, objectName);
-                        completed++;
-                        dom.loadingSubtitle.textContent = `Đã quét xong ${completed}/4 vùng ảnh...`;
-
-                        // Quy đổi tọa độ từ mảnh con về ảnh gốc (0..1000)
+                        done++;
+                        dom.loadingSubtitle.textContent = `Đã hoàn thành ${done}/4 vùng ảnh...`;
                         return localPts.map(p => ({
                             x: ((t.sx + (p.x / 1000) * t.sw) / W) * 1000,
                             y: ((t.sy + (p.y / 1000) * t.sh) / H) * 1000
                         }));
-                    });
+                    }));
 
-                    const allTileResults = await Promise.all(tilePromises);
-                    const merged = allTileResults.flat();
-                    detectedPoints = deduplicatePoints(merged, 15);
+                    detectedPoints = smartDeduplicatePoints(results.flat());
                 }
 
-                // Sắp xếp điểm từ trên xuống dưới, trái sang phải cho dễ nhìn số thứ tự
+                // Sắp xếp từ trên xuống dưới, trái sang phải
                 detectedPoints.sort((a, b) => {
                     const rowDiff = Math.floor(a.y / 40) - Math.floor(b.y / 40);
                     return rowDiff !== 0 ? rowDiff : a.x - b.x;
@@ -873,24 +1082,77 @@ Quy tắc quan trọng:
                 renderCanvas();
 
                 if (detectedPoints.length === 0) {
-                    showToast(`Không tìm thấy "${objectName}". Bạn có thể chạm tay để tự đếm.`, 'warning');
+                    setStatus(`Không tìm thấy "${objectName}". Chạm ảnh để tự đếm.`, 'warning');
                 } else {
-                    showToast(`Đã đếm được ${detectedPoints.length} ${objectName}!`, 'success');
+                    setStatus(`Đã đếm xong: ${detectedPoints.length} ${objectName}`, 'success');
                     saveToHistory(objectName, detectedPoints.length);
                 }
             } catch (err) {
-                console.error('AI Detection Error:', err);
-                const msg = err.message.includes('API key') || err.message.includes('403') || err.message.includes('400')
-                    ? 'Lỗi API Key. Vui lòng kiểm tra lại trong mục Cài đặt (⚙️).'
-                    : `Lỗi khi đếm: ${err.message}`;
-                showToast(msg, 'error');
+                console.error('Gemini API Error:', err);
+                const msgLower = (err.message || '').toLowerCase();
+                const isAuthErr = err.status === 403 || err.status === 400 || err.status === 401 ||
+                    msgLower.includes('permission denied') ||
+                    msgLower.includes('api key') ||
+                    msgLower.includes('unregistered callers');
+
+                if (isAuthErr) {
+                    setStatus('Chưa có Gemini API Key hợp lệ. Hãy bấm ⚙️ Cài đặt để nhập API Key từ Google AI Studio.', 'error', true);
+                } else {
+                    setStatus(`Lỗi khi đếm: ${err.message}`, 'error', false);
+                }
             } finally {
                 state.isScanning = false;
                 dom.loadingOverlay.classList.add('hidden');
+                dom.rescanIcon.classList.remove('animate-spin');
+                dom.rescanLabel.textContent = 'Đếm bằng AI';
             }
         }
 
-        // --- 7. VẼ CANVAS & TƯƠNG TÁC ZOOM / PAN / CHẠM HẬU KIỂM ---
+        // Kiểm tra kết nối API trực tiếp trong Modal Cài đặt
+        async function testApiConnection() {
+            const key = dom.apiKeyInput.value.trim();
+            const model = dom.modelSelect.value;
+
+            dom.apiTestResult.classList.remove('hidden');
+            dom.apiTestResult.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-ind-950 border-zinc-700 text-zinc-300';
+            dom.apiTestResult.textContent = `Đang kiểm tra kết nối tới ${model}...`;
+
+            if (!key) {
+                dom.apiTestResult.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-red-950/80 border-red-500/60 text-red-200';
+                dom.apiTestResult.textContent = '❌ Bạn chưa nhập API Key. Hãy tạo khóa tại aistudio.google.com/apikey rồi dán vào ô trên.';
+                return;
+            }
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: 'Reply OK' }] }],
+                        generationConfig: { maxOutputTokens: 5 }
+                    })
+                });
+
+                if (res.ok) {
+                    dom.apiTestResult.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-emerald-950/80 border-emerald-500/60 text-emerald-200';
+                    dom.apiTestResult.textContent = `✅ Kết nối thành công! (${model} hoạt động tốt)`;
+                } else {
+                    let detail = `HTTP ${res.status}`;
+                    try {
+                        const j = await res.json();
+                        if (j?.error?.message) detail = j.error.message;
+                    } catch (_) {}
+                    dom.apiTestResult.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-red-950/80 border-red-500/60 text-red-200';
+                    dom.apiTestResult.textContent = `❌ Lỗi: ${detail}`;
+                }
+            } catch (err) {
+                dom.apiTestResult.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold border bg-red-950/80 border-red-500/60 text-red-200';
+                dom.apiTestResult.textContent = `❌ Lỗi mạng: ${err.message}`;
+            }
+        }
+
+        // --- 7. CANVAS RENDERING, ZOOM, PAN & CHẠM HẬU KIỂM ---
         function resizeCanvas() {
             const rect = dom.canvasWrapper.getBoundingClientRect();
             const dpr = window.devicePixelRatio || 1;
@@ -903,9 +1165,9 @@ Quy tắc quan trọng:
         function fitImageToCanvas() {
             if (!state.image) return;
             const rect = dom.canvasWrapper.getBoundingClientRect();
-            const padding = 16;
-            const availW = Math.max(100, rect.width - padding * 2);
-            const availH = Math.max(100, rect.height - padding * 2);
+            const pad = 16;
+            const availW = Math.max(100, rect.width - pad * 2);
+            const availH = Math.max(100, rect.height - pad * 2);
 
             const scale = Math.min(availW / state.imageWidth, availH / state.imageHeight);
             state.transform.scale = scale;
@@ -916,28 +1178,23 @@ Quy tắc quan trọng:
         }
 
         function getMarkerRadiusPx() {
-            const base = state.markerStyle.size === 'small' ? 9 : (state.markerStyle.size === 'large' ? 17 : 13);
-            // Giữ kích thước chấm ổn định dễ nhìn khi phóng to
-            return base;
+            return state.markerStyle.size === 'small' ? 9 : (state.markerStyle.size === 'large' ? 17 : 13);
         }
 
         function renderCanvas() {
             if (!state.image) return;
             const rect = dom.canvasWrapper.getBoundingClientRect();
             const ctx = dom.ctx;
-
             ctx.clearRect(0, 0, rect.width, rect.height);
 
             const { scale, offsetX, offsetY } = state.transform;
 
-            // Vẽ ảnh gốc
             ctx.save();
             ctx.translate(offsetX, offsetY);
             ctx.scale(scale, scale);
             ctx.drawImage(state.image, 0, 0, state.imageWidth, state.imageHeight);
             ctx.restore();
 
-            // Vẽ các chấm đánh số theo tọa độ màn hình để chữ luôn sắc nét
             const radius = getMarkerRadiusPx();
             const color = state.markerStyle.color;
             const showNumbers = state.markerStyle.showNumbers;
@@ -945,25 +1202,20 @@ Quy tắc quan trọng:
             state.points.forEach((pt, idx) => {
                 const sx = offsetX + (pt.x / 1000) * state.imageWidth * scale;
                 const sy = offsetY + (pt.y / 1000) * state.imageHeight * scale;
-
-                // Bỏ qua nếu nằm ngoài vùng nhìn thấy
                 if (sx < -30 || sx > rect.width + 30 || sy < -30 || sy > rect.height + 30) return;
 
-                // Viền ngoài tối giúp nổi bật trên mọi nền
                 ctx.beginPath();
                 ctx.arc(sx, sy, radius + 1.5, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                ctx.fillStyle = 'rgba(0,0,0,0.8)';
                 ctx.fill();
 
-                // Chấm màu chính
                 ctx.beginPath();
                 ctx.arc(sx, sy, radius, 0, Math.PI * 2);
                 ctx.fillStyle = color;
                 ctx.fill();
 
-                // Số thứ tự bên trong
                 if (showNumbers) {
-                    ctx.fillStyle = '#09090b';
+                    ctx.fillStyle = '#0D0F14';
                     ctx.font = `800 ${Math.max(9, Math.round(radius * 0.92))}px Inter, sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
@@ -972,21 +1224,18 @@ Quy tắc quan trọng:
             });
         }
 
-        // Xử lý chạm (Tap) để Thêm hoặc Xóa điểm
         function handleCanvasTap(clientX, clientY) {
             if (!state.image || state.interactionMode === 'pan') return;
 
             const rect = dom.canvas.getBoundingClientRect();
             const tapX = clientX - rect.left;
             const tapY = clientY - rect.top;
-
             const { scale, offsetX, offsetY } = state.transform;
-            const hitRadius = Math.max(22, getMarkerRadiusPx() + 8); // Vùng chạm thân thiện ngón tay iPhone
+            const hitRadius = Math.max(22, getMarkerRadiusPx() + 8);
 
-            // 1. Kiểm tra xem có chạm trúng điểm nào đã có không -> XÓA
+            // Chạm trúng chấm có sẵn -> Xóa
             let hitIndex = -1;
             let minDist = hitRadius;
-
             state.points.forEach((pt, idx) => {
                 const sx = offsetX + (pt.x / 1000) * state.imageWidth * scale;
                 const sy = offsetY + (pt.y / 1000) * state.imageHeight * scale;
@@ -1005,10 +1254,9 @@ Quy tắc quan trọng:
                 return;
             }
 
-            // 2. Nếu chạm vào vùng trống TRONG ảnh -> THÊM điểm mới
+            // Chạm vào chỗ trống trong ảnh -> Thêm chấm mới
             const imgX = (tapX - offsetX) / scale;
             const imgY = (tapY - offsetY) / scale;
-
             if (imgX >= 0 && imgX <= state.imageWidth && imgY >= 0 && imgY <= state.imageHeight) {
                 pushUndoState();
                 state.points.push({
@@ -1020,14 +1268,10 @@ Quy tắc quan trọng:
             }
         }
 
-        // --- Xử lý sự kiện Touch (Pinch-to-zoom 2 ngón + Pan 1 ngón + Tap) & Mouse ---
-        let isDragging = false;
-        let dragMoved = false;
-        let lastX = 0, lastY = 0;
-        let startX = 0, startY = 0;
-        let pinchStartDist = 0;
-        let pinchStartScale = 1;
-        let pinchCenter = { x: 0, y: 0 };
+        // Sự kiện Touch (Pinch-to-zoom 2 ngón + Pan 1 ngón + Tap) & Mouse
+        let isDragging = false, dragMoved = false;
+        let lastX = 0, lastY = 0, startX = 0, startY = 0;
+        let pinchStartDist = 0, pinchStartScale = 1, pinchCenter = { x: 0, y: 0 };
 
         function zoomAtPoint(newScale, cx, cy) {
             const clamped = Math.max(state.transform.minScale, Math.min(state.transform.maxScale, newScale));
@@ -1038,7 +1282,6 @@ Quy tắc quan trọng:
             renderCanvas();
         }
 
-        // Touch Events (iPhone Safari)
         dom.canvas.addEventListener('touchstart', (e) => {
             if (!state.image) return;
             e.preventDefault();
@@ -1065,21 +1308,16 @@ Quy tắc quan trọng:
             if (!state.image) return;
             e.preventDefault();
             if (e.touches.length === 1 && isDragging) {
-                const cx = e.touches[0].clientX;
-                const cy = e.touches[0].clientY;
-                if (Math.hypot(cx - startX, cy - startY) > 6) {
-                    dragMoved = true;
-                }
+                const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+                if (Math.hypot(cx - startX, cy - startY) > 6) dragMoved = true;
                 state.transform.offsetX += (cx - lastX);
                 state.transform.offsetY += (cy - lastY);
-                lastX = cx;
-                lastY = cy;
+                lastX = cx; lastY = cy;
                 renderCanvas();
             } else if (e.touches.length === 2 && pinchStartDist > 0) {
                 const t1 = e.touches[0], t2 = e.touches[1];
                 const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-                const newScale = pinchStartScale * (dist / pinchStartDist);
-                zoomAtPoint(newScale, pinchCenter.x, pinchCenter.y);
+                zoomAtPoint(pinchStartScale * (dist / pinchStartDist), pinchCenter.x, pinchCenter.y);
             }
         }, { passive: false });
 
@@ -1092,44 +1330,32 @@ Quy tắc quan trọng:
             if (e.touches.length === 0) isDragging = false;
         });
 
-        // Mouse Events (Desktop)
         dom.canvas.addEventListener('mousedown', (e) => {
             if (!state.image) return;
-            isDragging = true;
-            dragMoved = false;
-            startX = lastX = e.clientX;
-            startY = lastY = e.clientY;
+            isDragging = true; dragMoved = false;
+            startX = lastX = e.clientX; startY = lastY = e.clientY;
         });
-
         window.addEventListener('mousemove', (e) => {
             if (!isDragging || !state.image) return;
-            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
-                dragMoved = true;
-            }
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) dragMoved = true;
             state.transform.offsetX += (e.clientX - lastX);
             state.transform.offsetY += (e.clientY - lastY);
-            lastX = e.clientX;
-            lastY = e.clientY;
+            lastX = e.clientX; lastY = e.clientY;
             renderCanvas();
         });
-
         window.addEventListener('mouseup', (e) => {
             if (!isDragging) return;
-            if (!dragMoved) {
-                handleCanvasTap(e.clientX, e.clientY);
-            }
+            if (!dragMoved) handleCanvasTap(e.clientX, e.clientY);
             isDragging = false;
         });
-
         dom.canvas.addEventListener('wheel', (e) => {
             if (!state.image) return;
             e.preventDefault();
             const rect = dom.canvas.getBoundingClientRect();
-            const factor = e.deltaY < 0 ? 1.15 : 0.87;
-            zoomAtPoint(state.transform.scale * factor, e.clientX - rect.left, e.clientY - rect.top);
+            zoomAtPoint(state.transform.scale * (e.deltaY < 0 ? 1.15 : 0.87), e.clientX - rect.left, e.clientY - rect.top);
         }, { passive: false });
 
-        // --- 8. XUẤT ẢNH BÁO CÁO (CÓ FOOTER BANNER & WEB SHARE API) ---
+        // --- 8. XUẤT ẢNH BÁO CÁO (FOOTER BANNER + WEB SHARE API) ---
         async function exportResultImage() {
             if (!state.image) return;
 
@@ -1137,15 +1363,13 @@ Quy tắc quan trọng:
             const H = state.imageHeight;
             const bannerH = Math.max(76, Math.round(H * 0.095));
 
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = W;
-            outCanvas.height = H + bannerH;
-            const ctx = outCanvas.getContext('2d');
+            const out = document.createElement('canvas');
+            out.width = W;
+            out.height = H + bannerH;
+            const ctx = out.getContext('2d');
 
-            // 1. Vẽ ảnh gốc độ phân giải cao
             ctx.drawImage(state.image, 0, 0, W, H);
 
-            // 2. Vẽ các chấm đánh số sắc nét theo tỷ lệ ảnh gốc
             const scaleFactor = Math.max(W, H) / 900;
             const baseR = state.markerStyle.size === 'small' ? 10 : (state.markerStyle.size === 'large' ? 20 : 14);
             const r = Math.max(8, Math.round(baseR * scaleFactor));
@@ -1156,7 +1380,7 @@ Quy tắc quan trọng:
 
                 ctx.beginPath();
                 ctx.arc(x, y, r + 2, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(0,0,0,0.8)';
+                ctx.fillStyle = 'rgba(0,0,0,0.85)';
                 ctx.fill();
 
                 ctx.beginPath();
@@ -1165,7 +1389,7 @@ Quy tắc quan trọng:
                 ctx.fill();
 
                 if (state.markerStyle.showNumbers) {
-                    ctx.fillStyle = '#09090b';
+                    ctx.fillStyle = '#0D0F14';
                     ctx.font = `800 ${Math.round(r * 0.95)}px Inter, sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
@@ -1173,64 +1397,55 @@ Quy tắc quan trọng:
                 }
             });
 
-            // 3. Vẽ thanh chân trang (Footer Banner) chuyên nghiệp
-            ctx.fillStyle = '#09090b';
+            // Footer Banner
+            ctx.fillStyle = '#0D0F14';
             ctx.fillRect(0, H, W, bannerH);
-
-            ctx.fillStyle = '#f59e0b';
+            ctx.fillStyle = '#F97316';
             ctx.fillRect(0, H, W, Math.max(3, Math.round(bannerH * 0.05)));
 
             const padX = Math.round(W * 0.03);
             const midY = H + bannerH / 2;
-            const titleSize = Math.max(18, Math.round(bannerH * 0.36));
+            const titleSize = Math.max(18, Math.round(bannerH * 0.34));
             const subSize = Math.max(12, Math.round(bannerH * 0.22));
-
             const objName = getCurrentObjectName();
             const nowStr = new Date().toLocaleString('vi-VN', {
                 hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
             });
 
-            // Trái: Tên vật thể & Thời gian
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = '#FFFFFF';
             ctx.font = `800 ${titleSize}px Inter, sans-serif`;
-            ctx.fillText(objName.toUpperCase(), padX, midY - subSize * 0.6);
+            ctx.fillText(`CountPro AI • ${objName}`, padX, midY - subSize * 0.55);
 
-            ctx.fillStyle = '#a1a1aa';
+            ctx.fillStyle = '#A1A1AA';
             ctx.font = `500 ${subSize}px Inter, sans-serif`;
-            ctx.fillText(`CountPro AI • ${nowStr}`, padX, midY + titleSize * 0.55);
+            ctx.fillText(nowStr, padX, midY + titleSize * 0.55);
 
-            // Phải: Tổng số lượng nổi bật
             ctx.textAlign = 'right';
-            ctx.fillStyle = '#34d399';
+            ctx.fillStyle = '#34D399';
             ctx.font = `900 ${Math.round(titleSize * 1.25)}px Inter, sans-serif`;
             ctx.fillText(`TỔNG: ${state.points.length}`, W - padX, midY);
 
-            // 4. Xuất file & Chia sẻ qua Web Share API (ưu tiên iPhone)
-            outCanvas.toBlob(async (blob) => {
-                if (!blob) {
-                    showToast('Không thể tạo ảnh kết quả.', 'error');
-                    return;
-                }
+            out.toBlob(async (blob) => {
+                if (!blob) return;
                 const fileName = `CountPro_${state.points.length}_${Date.now()}.png`;
                 const file = new File([blob], fileName, { type: 'image/png' });
 
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({
-                            title: `Kết quả đếm: ${state.points.length} ${objName}`,
-                            text: `Tổng số lượng ${objName}: ${state.points.length} (${nowStr})`,
+                            title: `CountPro AI: ${state.points.length} ${objName}`,
+                            text: `CountPro AI • ${objName} • TỔNG: ${state.points.length} • ${nowStr}`,
                             files: [file]
                         });
-                        showToast('Đã mở menu chia sẻ / lưu ảnh!', 'success');
+                        setStatus('Đã mở menu chia sẻ / lưu ảnh!', 'success');
                         return;
                     } catch (err) {
                         if (err.name === 'AbortError') return;
                     }
                 }
 
-                // Fallback: Tải trực tiếp file PNG
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -1239,106 +1454,80 @@ Quy tắc quan trọng:
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast('Đã tải ảnh kết quả về máy!', 'success');
+                setStatus('Đã tải ảnh kết quả PNG về máy!', 'success');
             }, 'image/png');
         }
 
-        // --- 9. QUẢN LÝ LỊCH SỬ ĐẾM (LOCALSTORAGE) ---
+        // --- 9. LỊCH SỬ ĐẾM (LOCALSTORAGE) ---
         function getHistory() {
-            try {
-                return JSON.parse(localStorage.getItem('countpro_history') || '[]');
-            } catch (_) {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem('countpro_history') || '[]'); }
+            catch (_) { return []; }
         }
 
         function saveToHistory(objectName, count) {
             if (!state.image) return;
-            // Tạo thumbnail nhỏ gọn (120px) để không đầy localStorage
-            const thumbCanvas = document.createElement('canvas');
-            const size = 120;
-            thumbCanvas.width = size;
-            thumbCanvas.height = size;
-            const ctx = thumbCanvas.getContext('2d');
+            const thumb = document.createElement('canvas');
+            thumb.width = 110; thumb.height = 110;
             const minDim = Math.min(state.imageWidth, state.imageHeight);
-            const sx = (state.imageWidth - minDim) / 2;
-            const sy = (state.imageHeight - minDim) / 2;
-            ctx.drawImage(state.image, sx, sy, minDim, minDim, 0, 0, size, size);
+            thumb.getContext('2d').drawImage(
+                state.image,
+                (state.imageWidth - minDim) / 2,
+                (state.imageHeight - minDim) / 2,
+                minDim, minDim, 0, 0, 110, 110
+            );
 
-            const entry = {
+            const list = getHistory();
+            list.unshift({
                 id: Date.now(),
                 objectName,
                 count,
-                time: new Date().toLocaleString('vi-VN', {
-                    hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
-                }),
-                thumb: thumbCanvas.toDataURL('image/jpeg', 0.6)
-            };
-
-            const list = getHistory();
-            list.unshift(entry);
+                time: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+                thumb: thumb.toDataURL('image/jpeg', 0.6)
+            });
             if (list.length > 25) list.pop();
-            try {
-                localStorage.setItem('countpro_history', JSON.stringify(list));
-            } catch (_) {}
+            try { localStorage.setItem('countpro_history', JSON.stringify(list)); } catch (_) {}
             updateHistoryBadge();
         }
 
         function updateHistoryBadge() {
             const count = getHistory().length;
-            if (count > 0) {
-                dom.historyBadge.textContent = count > 99 ? '99+' : count;
-                dom.historyBadge.classList.remove('hidden');
-            } else {
-                dom.historyBadge.classList.add('hidden');
-            }
+            dom.historyBadge.textContent = count > 99 ? '99+' : count;
+            dom.historyBadge.classList.toggle('hidden', count === 0);
         }
 
         function renderHistoryList() {
             const list = getHistory();
             if (list.length === 0) {
-                dom.historyList.innerHTML = `
-                    <div class="py-10 text-center text-zinc-500 text-xs">
-                        Chưa có lịch sử đếm nào.
-                    </div>`;
+                dom.historyList.innerHTML = `<div class="py-10 text-center text-zinc-500 text-xs">Chưa có lịch sử đếm nào.</div>`;
                 return;
             }
-
             dom.historyList.innerHTML = list.map(item => `
-                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-industrial-950 border border-zinc-800">
-                    <img src="${item.thumb}" alt="Thumbnail" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-zinc-700">
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-ind-950 border border-zinc-800">
+                    <img src="${item.thumb}" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-zinc-700">
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-bold text-white truncate">${item.objectName}</p>
                         <p class="text-[11px] text-zinc-400">${item.time}</p>
                     </div>
-                    <div class="text-right pr-1">
-                        <span class="text-lg font-black text-emerald-400 tabular-nums">${item.count}</span>
-                    </div>
-                    <button onclick="deleteHistoryItem(${item.id})" class="p-2 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition" title="Xóa">
-                        ✕
-                    </button>
+                    <span class="text-lg font-black text-emerald-400 tabular-nums pr-1">${item.count}</span>
+                    <button onclick="deleteHistoryItem(${item.id})" class="p-2 rounded-lg text-zinc-500 hover:text-red-400">✕</button>
                 </div>
             `).join('');
         }
 
         window.deleteHistoryItem = function(id) {
-            const list = getHistory().filter(item => item.id !== id);
-            localStorage.setItem('countpro_history', JSON.stringify(list));
+            localStorage.setItem('countpro_history', JSON.stringify(getHistory().filter(i => i.id !== id)));
             updateHistoryBadge();
             renderHistoryList();
         };
 
-        // --- 10. GÁN SỰ KIỆN GIAO DIỆN ---
+        // --- 10. GÁN SỰ KIỆN ---
         function selectPreset(presetValue) {
             dom.presetChips.forEach(btn => {
-                const isSelected = btn.dataset.preset === presetValue;
-                if (isSelected) {
-                    btn.className = 'preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-amber-500 text-zinc-950 border-amber-400 shadow-sm';
-                } else {
-                    btn.className = 'preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-industrial-800 text-zinc-300 border-zinc-700/70 hover:bg-zinc-700';
-                }
+                const active = btn.dataset.preset === presetValue;
+                btn.className = active
+                    ? 'preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition border bg-amber-500 text-zinc-950 border-amber-400 shadow-sm'
+                    : 'preset-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition border bg-ind-800 text-zinc-300 border-zinc-700/70';
             });
-
             if (presetValue === 'CUSTOM') {
                 state.isCustomObject = true;
                 dom.customInputWrap.classList.remove('hidden');
@@ -1351,94 +1540,76 @@ Quy tắc quan trọng:
             updateCountUI();
         }
 
-        dom.presetChips.forEach(btn => {
-            btn.addEventListener('click', () => selectPreset(btn.dataset.preset));
-        });
-
+        dom.presetChips.forEach(b => b.addEventListener('click', () => selectPreset(b.dataset.preset)));
         dom.customObjectInput.addEventListener('input', updateCountUI);
 
-        // Bật/tắt Chế độ mật độ cao (Chia lưới 2x2)
-        dom.toggleGridMode.addEventListener('click', () => {
+        function toggleGrid() {
             state.gridMode = !state.gridMode;
             dom.toggleGridMode.setAttribute('aria-checked', String(state.gridMode));
             dom.toggleGridMode.classList.toggle('bg-amber-500', state.gridMode);
             dom.toggleGridMode.classList.toggle('bg-zinc-700', !state.gridMode);
             dom.toggleGridThumb.classList.toggle('translate-x-6', state.gridMode);
             dom.toggleGridThumb.classList.toggle('translate-x-1', !state.gridMode);
-        });
+        }
+        dom.toggleGridMode.addEventListener('click', toggleGrid);
+        dom.labelGridMode.addEventListener('click', toggleGrid);
 
-        // Chụp ảnh / Chọn ảnh / Ảnh mẫu
         dom.btnCamera.addEventListener('click', () => dom.cameraInput.click());
         dom.btnGallery.addEventListener('click', () => dom.galleryInput.click());
-        dom.cameraInput.addEventListener('change', (e) => {
-            handleImageFile(e.target.files[0]);
-            e.target.value = '';
-        });
-        dom.galleryInput.addEventListener('change', (e) => {
-            handleImageFile(e.target.files[0]);
-            e.target.value = '';
-        });
+        dom.cameraInput.addEventListener('change', (e) => { handleImageFile(e.target.files[0]); e.target.value = ''; });
+        dom.galleryInput.addEventListener('change', (e) => { handleImageFile(e.target.files[0]); e.target.value = ''; });
         dom.btnLoadSample.addEventListener('click', generateSampleSteelImage);
         dom.btnRescan.addEventListener('click', runAIDetection);
 
-        // Chế độ chạm: Tự động (+/-) vs Chỉ xem
         dom.modeAuto.addEventListener('click', () => {
             state.interactionMode = 'auto';
-            dom.modeAuto.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-bold transition bg-emerald-500 text-zinc-950 flex items-center justify-center gap-1';
+            dom.modeAuto.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950 flex items-center justify-center gap-1';
             dom.modePan.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center justify-center gap-1';
         });
         dom.modePan.addEventListener('click', () => {
             state.interactionMode = 'pan';
-            dom.modePan.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-bold transition bg-amber-500 text-zinc-950 flex items-center justify-center gap-1';
+            dom.modePan.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition bg-amber-500 text-zinc-950 flex items-center justify-center gap-1';
             dom.modeAuto.className = 'flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white flex items-center justify-center gap-1';
         });
 
-        // Hoàn tác (Undo)
         dom.btnUndo.addEventListener('click', () => {
             if (state.undoStack.length === 0) return;
             state.points = state.undoStack.pop();
             updateCountUI();
             renderCanvas();
         });
+        dom.btnExport.addEventListener('click', exportResultImage);
 
-        // Nút Zoom
         dom.btnZoomIn.addEventListener('click', () => {
-            const rect = dom.canvas.getBoundingClientRect();
-            zoomAtPoint(state.transform.scale * 1.3, rect.width / 2, rect.height / 2);
+            const r = dom.canvas.getBoundingClientRect();
+            zoomAtPoint(state.transform.scale * 1.3, r.width / 2, r.height / 2);
         });
         dom.btnZoomOut.addEventListener('click', () => {
-            const rect = dom.canvas.getBoundingClientRect();
-            zoomAtPoint(state.transform.scale / 1.3, rect.width / 2, rect.height / 2);
+            const r = dom.canvas.getBoundingClientRect();
+            zoomAtPoint(state.transform.scale / 1.3, r.width / 2, r.height / 2);
         });
         dom.btnZoomFit.addEventListener('click', fitImageToCanvas);
 
-        // Popover tùy chỉnh chấm
+        // Popover chỉnh chấm
         dom.btnStyleToggle.addEventListener('click', () => dom.stylePopover.classList.toggle('hidden'));
         dom.btnCloseStyle.addEventListener('click', () => dom.stylePopover.classList.add('hidden'));
 
-        dom.sizeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.markerStyle.size = btn.dataset.size;
-                dom.sizeBtns.forEach(b => {
-                    const active = b.dataset.size === state.markerStyle.size;
-                    b.className = active
-                        ? 'size-btn py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-zinc-950 border border-amber-400'
-                        : 'size-btn py-1.5 rounded-lg text-xs font-semibold bg-industrial-800 text-zinc-300 border border-zinc-700';
-                });
-                renderCanvas();
+        dom.sizeBtns.forEach(btn => btn.addEventListener('click', () => {
+            state.markerStyle.size = btn.dataset.size;
+            dom.sizeBtns.forEach(b => {
+                b.className = b.dataset.size === state.markerStyle.size
+                    ? 'size-btn py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 border border-amber-400'
+                    : 'size-btn py-1.5 rounded-lg text-xs font-semibold bg-ind-800 text-zinc-300 border border-zinc-700';
             });
-        });
+            renderCanvas();
+        }));
 
-        dom.colorBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                state.markerStyle.color = btn.dataset.color;
-                dom.colorBtns.forEach(b => {
-                    b.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-industrial-900');
-                });
-                btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-industrial-900');
-                renderCanvas();
-            });
-        });
+        dom.colorBtns.forEach(btn => btn.addEventListener('click', () => {
+            state.markerStyle.color = btn.dataset.color;
+            dom.colorBtns.forEach(b => b.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-ind-900'));
+            btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-ind-900');
+            renderCanvas();
+        }));
 
         dom.toggleShowNumbers.addEventListener('click', () => {
             state.markerStyle.showNumbers = !state.markerStyle.showNumbers;
@@ -1451,53 +1622,82 @@ Quy tắc quan trọng:
             renderCanvas();
         });
 
-        // Xuất ảnh
-        dom.btnExport.addEventListener('click', exportResultImage);
-
         // Modal Cài đặt
-        dom.btnSettings.addEventListener('click', () => {
+        function openSettingsModal() {
             dom.apiKeyInput.value = state.apiKey;
             dom.modelSelect.value = state.model;
+            dom.apiTestResult.classList.add('hidden');
             dom.settingsModal.classList.remove('hidden');
-        });
+        }
+        dom.btnSettings.addEventListener('click', openSettingsModal);
+        dom.btnQuickSettings.addEventListener('click', openSettingsModal);
         dom.btnCloseSettings.addEventListener('click', () => dom.settingsModal.classList.add('hidden'));
+
+        dom.btnToggleKeyVis.addEventListener('click', () => {
+            dom.apiKeyInput.type = dom.apiKeyInput.type === 'password' ? 'text' : 'password';
+        });
+
+        dom.btnPasteKey.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) dom.apiKeyInput.value = text.trim();
+            } catch (_) {
+                dom.apiKeyInput.focus();
+            }
+        });
+
+        dom.btnTestApi.addEventListener('click', testApiConnection);
+
         dom.btnSaveSettings.addEventListener('click', () => {
             state.apiKey = dom.apiKeyInput.value.trim();
             state.model = dom.modelSelect.value;
             localStorage.setItem('countpro_api_key', state.apiKey);
             localStorage.setItem('countpro_model', state.model);
             dom.settingsModal.classList.add('hidden');
-            showToast('Đã lưu cài đặt API!', 'success');
+            setStatus(state.apiKey ? 'Đã lưu Gemini API Key!' : 'Đã xóa API Key cá nhân.', 'success', false);
         });
+
         dom.btnClearApiKey.addEventListener('click', () => {
             dom.apiKeyInput.value = '';
             state.apiKey = '';
             localStorage.removeItem('countpro_api_key');
-            showToast('Đã xóa API Key cá nhân.', 'info');
+            dom.apiTestResult.classList.add('hidden');
+        });
+
+        // Tải file icon.png (180x180)
+        dom.btnDownloadIcon.addEventListener('click', () => {
+            const url = generateAppIconDataURL(180);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'icon.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setStatus('Đã tải file icon.png (180×180)!', 'success');
         });
 
         // Modal Lịch sử
-        dom.btnHistory.addEventListener('click', () => {
+        function openHistoryModal() {
             renderHistoryList();
             dom.historyModal.classList.remove('hidden');
-        });
+        }
+        dom.btnHistory.addEventListener('click', openHistoryModal);
+        dom.btnOpenHistoryEmpty.addEventListener('click', openHistoryModal);
         dom.btnCloseHistory.addEventListener('click', () => dom.historyModal.classList.add('hidden'));
         dom.btnClearAllHistory.addEventListener('click', () => {
             localStorage.removeItem('countpro_history');
             updateHistoryBadge();
             renderHistoryList();
-            showToast('Đã xóa toàn bộ lịch sử.', 'info');
         });
 
-        // Tự động căn lại Canvas khi xoay màn hình iPhone
-        window.addEventListener('resize', () => {
-            if (state.image) {
-                resizeCanvas();
-            }
-        });
+        window.addEventListener('resize', () => { if (state.image) resizeCanvas(); });
 
-        // Khởi tạo ban đầu
+        // Khởi tạo ứng dụng
+        initPWAIconsAndManifest();
         updateHistoryBadge();
+        if (!state.apiKey) {
+            setStatus('Bấm ⚙️ Cài đặt để nhập Gemini API Key trước khi đếm.', 'warning', true);
+        }
     </script>
 </body>
 </html>
